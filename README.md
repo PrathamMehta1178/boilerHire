@@ -21,12 +21,21 @@ Edit `config.json`. Each category has:
 
 Changes apply to jobs found from then on.
 
+## Ranking jobs against your resume
+
+Open **Find your best matches** on the page, add a resume (PDF, Word or text), answer the questions and rank the jobs. It works by looking for shared skills, kinds of work and eligibility rules, not AI, so read the posting before ruling a job in or out.
+
+The resume is read inside your browser and never uploaded. It is only kept, on that device, if you tick **Remember**. Phone alerts use `config.json`, not your resume.
+
+The rules and word lists are in `docs/match.js`. PDF reading uses Mozilla's [pdf.js](https://github.com/mozilla/pdf.js) (Apache 2.0), bundled in `docs/vendor`.
+
 ## Running it yourself
 
 Needs Python 3.10 or newer and nothing else.
 
 ```
-python -m unittest              # tests
+python -m unittest              # checker tests
+node --test tests/*.test.mjs    # ranking tests (needs Node 22+)
 python -m boilerhire --dry-run  # show what would alert; saves and sends nothing
 ```
 

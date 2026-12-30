@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [config.json, docs/index.html, "boilerhire/**", "tests/**", ".github/workflows/check.yml"]
+    paths: [config.json, "docs/**", "!docs/jobs.json", "boilerhire/**", "tests/**", ".github/workflows/check.yml"]
 
 permissions:
   contents: write
@@ -30,6 +30,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: python -m unittest
+      - run: node --test tests/*.test.mjs
       - name: Check for jobs
         id: check
         run: python -m boilerhire
