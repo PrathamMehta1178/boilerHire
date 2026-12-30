@@ -1,0 +1,28 @@
+{
+  "cities": ["West Lafayette"],
+  "student_words": ["student", "undergraduate"],
+  "staff_title_words": ["director", "coordinator", "manager", "advisor", "dean", "counselor", "administrator"],
+  "student_title_markers": ["student clerical", "student service", "student assistant", "student worker", "undergraduate"],
+  "categories": {
+    "IT help desk": {
+      "alert": true,
+      "title": ["help desk", "helpdesk", "service desk", "tech support", "technical support", "it support", "it student", "technical representative", "lab consultant", "technology assistant"],
+      "description": ["help desk", "helpdesk", "it service desk", "technical support", "tech support", "computer lab consultant", "troubleshoot computers"]
+    },
+    "Attendant / monitor": {
+      "alert": true,
+      "title": ["attendant", "monitor", "proctor", "building manager", "equipment checkout", "equipment room", "circulation", "library assistant"],
+      "description": ["building monitor", "lab monitor", "lab attendant", "desk attendant", "facility attendant", "equipment checkout", "checkout process", "circulation desk"]
+    },
+    "Front desk / reception": {
+      "alert": false,
+      "title": ["front desk", "receptionist", "reception", "information desk", "ticket office", "welcome desk"],
+      "description": ["front desk", "receptionist", "reception desk", "information desk", "welcome desk", "greet visitors", "greeting visitors"]
+    },
+    "Office / clerical": {
+      "alert": false,
+      "title": ["office assistant", "office staff", "office associate", "records assistant", "clerical assistant", "clerical worker", "administrative assistant"],
+      "description": ["data entry", "answer phones", "answering phones", "answering telephone", "answer telephones", "clerical duties", "clerical support"]
+    }
+  }
+}

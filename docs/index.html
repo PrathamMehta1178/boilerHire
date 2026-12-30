@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>boilerHire: Purdue student jobs</title>
+<style>
+:root { color-scheme: light dark; --bg: light-dark(#faf9f6, #181715); --card: light-dark(#fff, #23211e);
+  --text: light-dark(#1d1b18, #eeebe4); --muted: light-dark(#666057, #aaa397);
+  --line: light-dark(#dedad0, #3b3833); --gold: light-dark(#7a5c12, #dcbd74); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 820px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { margin: 0; font-size: 1.75rem; line-height: 1.2; }
+.muted { color: var(--muted); font-size: .9rem; }
+#status { margin: 6px 0 24px; }
+input { width: 100%; padding: 11px 14px; font: inherit; color: inherit; background: var(--card);
+  border: 1px solid var(--line); border-radius: 8px; }
+#filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 20px; }
+#filters button { padding: 7px 12px; font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
+  background: none; border: 1px solid var(--line); border-radius: 8px; }
+#filters button[aria-pressed=true] { background: var(--text); color: var(--bg); border-color: var(--text); }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+#jobs { list-style: none; margin: 8px 0 0; padding: 0; }
+#jobs li { padding: 16px 0; border-top: 1px solid var(--line); }
+h2 { margin: 0; font-size: 1.05rem; line-height: 1.35; overflow-wrap: anywhere; }
+a { color: inherit; text-underline-offset: 3px; }
+.new { color: var(--gold); font-weight: 600; }
+summary { cursor: pointer; width: fit-content; padding: 4px 0; font-size: .9rem; }
+.description { white-space: pre-line; overflow-wrap: anywhere; margin: 8px 0 0; font-size: .95rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Purdue student jobs</h1>
+  <p id="status" class="muted">Loading jobs…</p>
+  <input id="search" type="search" placeholder="Search titles and descriptions" aria-label="Search jobs">
+  <div id="filters" role="group" aria-label="Filter by category"></div>
+  <div id="count" class="muted" aria-live="polite"></div>
+  <ul id="jobs"></ul>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const make = (tag, text, cls) => {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;   // job text is never treated as HTML
+  if (cls) el.className = cls;
+  return el;
+};
+const day = iso => new Date(iso.length === 10 ? iso + "T12:00" : iso)
+  .toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+let jobs = [], category = "All";
+
+function card(job) {
+  const li = make("li"), h2 = make("h2"), link = make("a", job.title);
+  link.href = job.url; link.target = "_blank"; link.rel = "noopener";
+  h2.append(link);
+  const meta = make("div", "", "muted");
+  if (job.alert !== "baseline" && Date.now() - Date.parse(job.first_seen) < 3 * 864e5)
+    meta.append(make("span", "New", "new"), " · ");
+  meta.append([job.posted ? "Posted " + day(job.posted) : "Found " + day(job.first_seen),
+    ...job.categories, "Req " + job.req_id].join(" · "));
+  const details = make("details");
+  details.append(make("summary", "Description"), make("p", job.description, "description"));
+  li.append(h2, meta, details);
+  return li;
+}
+
+function render() {
+  const words = $("search").value.toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = jobs.filter(job => (category === "All" || job.categories.includes(category))
+    && words.every(w => (job.title + " " + job.description).toLowerCase().includes(w)));
+  $("count").textContent = shown.length ? `${shown.length} ${shown.length === 1 ? "job" : "jobs"}, newest first`
+    : "No jobs match. Try a different search or category.";
+  $("jobs").replaceChildren(...shown.map(card));
+  for (const b of $("filters").children) b.setAttribute("aria-pressed", b.dataset.name === category);
+}
+
+fetch("jobs.json", { cache: "no-cache" }).then(r => {
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}).then(data => {
+  jobs = data.jobs.filter(job => !job.staff);
+  $("status").textContent = `West Lafayette. Checked ${new Date(data.checked_at).toLocaleString(undefined,
+    { dateStyle: "medium", timeStyle: "short" })}. Purdue last updated its list ${day(data.sitemap_date)}.`;
+  const names = [...new Set(jobs.flatMap(job => job.categories))].sort();
+  for (const name of ["All", ...names]) {
+    const n = name === "All" ? jobs.length : jobs.filter(j => j.categories.includes(name)).length;
+    const b = make("button", `${name} (${n})`);
+    b.type = "button"; b.dataset.name = name;
+    b.onclick = () => { category = name; render(); };
+    $("filters").append(b);
+  }
+  $("search").oninput = render;
+  render();
+}).catch(() => { $("status").textContent = "Couldn't load the job list. Refresh to try again."; });
+</script>
+</body>
+</html>
